@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compose the Hagiographies browser into one self-contained HTML file.
 
-    uv run --no-project python front/tools/compose.py --db data/hagiographies_full_export.sqlite [--release]
+    uv run --no-project python front/tools/compose.py --db data/hagiographies_full_export.sqlite [--release [--doi-pending]] [--out DIR]
 
 Writes front/dist/: hagiographies.html, hagiographies.sqlite (the public copy
 of --db: restricted and placeholder links removed with PUBLIC_FILTER_SQL from
@@ -663,9 +663,9 @@ def dataset_meta() -> dict:
 
 def readme(meta: dict, build: dict, html_sha: str) -> str:
     doi = meta["doi"] if meta["doi"] and meta["doi"] != "TBD" else "to be assigned"
-    return f"""Hagiographies: medieval Latin hagiographic texts, manuscripts and editions
-(M-PATCH prototype corpus), Ghent University
-==========================================================================
+    return f"""Database of Fluid Hagiographies of Long Tenth-Century Lotharingia
+M-PATCH, Ghent University
+==================================================================
 
 Version:       {meta['version']}
 DOI:           {doi}
@@ -703,8 +703,8 @@ NETWORK USE
 LICENCES
 
   Data (hagiographies.sqlite and the data shown in the browser): Creative
-  Commons Attribution 4.0 International (CC BY 4.0),
-  https://creativecommons.org/licenses/by/4.0/
+  Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+  https://creativecommons.org/licenses/by-sa/4.0/
 
   Code of the browser: MIT licence, https://opensource.org/license/mit
   It is built on Pihka (GhentCDH, https://github.com/GhentCDH/pihka, MIT) and
@@ -742,6 +742,8 @@ def main() -> None:
     parser.add_argument("--db", required=True, type=Path, help="the SQLite export to embed and deposit")
     parser.add_argument("--release", action="store_true",
                         help="refuse TBD/preview metadata and a dirty git tree")
+    parser.add_argument("--doi-pending", action="store_true",
+                        help='with --release: accept doi "TBD" (a release before the Zenodo deposit exists)')
     parser.add_argument("--out", type=Path, default=DIST, help="output directory (default front/dist)")
     parser.add_argument("--no-check", action="store_true", help="skip the node --check syntax pass")
     args = parser.parse_args()
@@ -758,7 +760,7 @@ def main() -> None:
     pihka_commit = git("rev-parse", "--short", "HEAD", cwd=PIHKA)
     if args.release:
         problems = []
-        if meta["doi"] in ("", "TBD"):
+        if meta["doi"] in ("", "TBD") and not args.doi_pending:
             problems.append('dataset.js doi is "TBD"')
         if "preview" in meta["version"]:
             problems.append(f'dataset.js version "{meta["version"]}" is a preview')

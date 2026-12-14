@@ -294,3 +294,14 @@ front_serve port="9162":
 # Compose front/dist/hagiographies.html (+ .sqlite, SHA256SUMS, README.txt); --release refuses TBD metadata
 front_compose *args:
     uv run --no-project python front/tools/compose.py --db {{FRONT_DB}} {{args}}
+
+# ── Data release (data repository GhentCDH/fluid-hagiographies) ─────────────
+# Export PRD → SQLite (Dataflow, read-only), compose the viewer, then commit,
+# tag vX.Y.Z and release in the data repository. Builds in a temp dir outside
+# this repo: no data is ever written to or committed in this code repository.
+# Needs PG_DATABASE_URL_PRD (set -a && source .env) and VPN.
+# Version must equal front/app/dataset.js; options: --source qas, --no-push.
+
+# Publish data release X.Y.Z from PRD to the data repository
+data_release version *args:
+    uv run --no-project python front/tools/data_release.py {{version}} {{args}}
