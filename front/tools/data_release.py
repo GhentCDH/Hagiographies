@@ -11,9 +11,10 @@ Steps, all in a temporary directory (front/dist and data/ are not touched):
    vX.Y.Z not yet in the data repository.
 2. Dataflow (Docker) exports the PostgreSQL ``public`` schema to SQLite. It only
    reads from the database.
-3. compose.py --release --doi-pending builds hagiographies.html, the public
-   hagiographies.sqlite, SHA256SUMS and README.txt.
-4. The data repository is cloned, the four files are copied in, CHANGELOG.md
+3. compose.py --release --doi-pending --html-dir docs builds the public
+   hagiographies.sqlite, docs/hagiographies.html (+ docs/index.html redirect and
+   docs/.nojekyll for GitHub Pages), SHA256SUMS, README.md and README.txt.
+4. The data repository is cloned, the files are copied in, CHANGELOG.md
    gets an entry (source database, migration level, code commit, row counts),
    then commit "Release vX.Y.Z", annotated tag vX.Y.Z, push, GitHub release.
 
@@ -38,7 +39,11 @@ FRONT = ROOT / "front"
 DATAFLOW_IMAGE = "ghcr.io/ghentcdh/dataflow:v0.1.0"
 DEFAULT_REPO = "GhentCDH/fluid-hagiographies"
 SOURCES = {"prd": "PG_DATABASE_URL_PRD", "qas": "PG_DATABASE_URL"}
-FILES = ["hagiographies.sqlite", "hagiographies.html", "SHA256SUMS", "README.txt"]
+HTML_DIR = "docs"  # GitHub Pages folder of the data repository
+FILES = ["hagiographies.sqlite", f"{HTML_DIR}/hagiographies.html", f"{HTML_DIR}/index.html",
+         f"{HTML_DIR}/.nojekyll", "SHA256SUMS", "README.md", "README.txt"]
+ASSETS = ["hagiographies.sqlite", f"{HTML_DIR}/hagiographies.html", "SHA256SUMS", "README.md", "README.txt"]
+OBSOLETE = ["hagiographies.html"]  # released at the root up to v0.1.0
 COUNT_TABLES = ["text", "manuscript", "codex", "edition", "publication", "codex_link"]
 
 
@@ -87,6 +92,7 @@ def main() -> None:
     ap.add_argument("--repo", default=DEFAULT_REPO, help=f"data repository (default {DEFAULT_REPO})")
     ap.add_argument("--no-push", action="store_true", help="commit and tag locally only; keep the work directory")
     ap.add_argument("--no-github-release", action="store_true", help="push the tag but create no GitHub release")
+    ap.add_argument("--note", action="append", default=[], help="a change to list in CHANGELOG.md (repeatable)")
     args = ap.parse_args()
 
     version, tag = args.version, f"v{args.version}"
@@ -133,7 +139,8 @@ def main() -> None:
         print("[3/5] compose the deposit (compose.py --release --doi-pending)")
         dist = work / "dist"
         run(["uv", "run", "--no-project", "python", str(FRONT / "tools" / "compose.py"),
-             "--db", str(export), "--out", str(dist), "--release", "--doi-pending"], cwd=ROOT)
+             "--db", str(export), "--out", str(dist), "--release", "--doi-pending",
+             "--html-dir", HTML_DIR], cwd=ROOT)
         for f in FILES:
             if not (dist / f).is_file():
                 die(f"compose.py did not write {f}")
@@ -143,7 +150,11 @@ def main() -> None:
         run(["git", "clone", "--quiet", repo_url, str(repo)])
         if not run(["git", "branch", "--show-current"], cwd=repo, capture=True):
             run(["git", "checkout", "--quiet", "-b", "main"], cwd=repo)
+        for f in OBSOLETE:
+            if (repo / f).exists():
+                run(["git", "rm", "--quiet", f], cwd=repo)
         for f in FILES:
+            (repo / f).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(dist / f, repo / f)
         sha = dict(reversed(line.split()) for line in (dist / "SHA256SUMS").read_text().splitlines())
         today = dt.date.today().isoformat()
@@ -155,8 +166,9 @@ def main() -> None:
             f"- Code: GhentCDH/Hagiographies `{code_commit[:7]}` ({code_branch}); Dataflow `{DATAFLOW_IMAGE.split(':')[-1]}`",
             "- Rows: " + ", ".join(f"{t} {n}" for t, n in counts.items()),
             f"- sha256: `hagiographies.sqlite` {sha['hagiographies.sqlite']}",
-            f"- sha256: `hagiographies.html` {sha['hagiographies.html']}",
+            f"- sha256: `{HTML_DIR}/hagiographies.html` {sha[f'{HTML_DIR}/hagiographies.html']}",
             "- DOI: to be assigned (Zenodo)",
+            *(["", "Changes:", ""] + [f"- {n}" for n in args.note] if args.note else []),
             "",
         ])
         changelog = repo / "CHANGELOG.md"
@@ -177,7 +189,7 @@ def main() -> None:
         if not args.no_github_release:
             notes = entry.split("\n", 2)[2]
             run(["gh", "release", "create", tag, "--repo", args.repo, "--title", f"{tag}",
-                 "--notes", notes, *[str(dist / f) for f in FILES]])
+                 "--notes", notes, *[str(dist / f) for f in ASSETS]])
         print(f"done: https://github.com/{args.repo}/releases/tag/{tag}")
         shutil.rmtree(work, ignore_errors=True)
     except SystemExit:

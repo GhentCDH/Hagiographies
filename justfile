@@ -300,8 +300,10 @@ front_compose *args:
 # tag vX.Y.Z and release in the data repository. Builds in a temp dir outside
 # this repo: no data is ever written to or committed in this code repository.
 # Needs PG_DATABASE_URL_PRD (set -a && source .env) and VPN.
-# Version must equal front/app/dataset.js; options: --source qas, --no-push.
+# Version must equal front/app/dataset.js; options: --source qas, --no-push,
+# --note "what changed" (repeatable). HTML goes to docs/ (GitHub Pages).
 
 # Publish data release X.Y.Z from PRD to the data repository
+[positional-arguments]
 data_release version *args:
-    uv run --no-project python front/tools/data_release.py {{version}} {{args}}
+    uv run --no-project python front/tools/data_release.py "$@"

@@ -5,7 +5,7 @@
 
 Writes front/dist/: hagiographies.html, hagiographies.sqlite (the public copy
 of --db: restricted and placeholder links removed with PUBLIC_FILTER_SQL from
-app/prepare.js, then VACUUMed), SHA256SUMS and README.txt. The HTML embeds
+app/prepare.js, then VACUUMed), SHA256SUMS, README.md and README.txt. The HTML embeds
 that same public copy. Python 3 standard library only; nothing is
 bundled or transpiled, files are only inlined and their import specifiers
 rewritten.
@@ -660,73 +660,89 @@ def dataset_meta() -> dict:
         return m.group(1) if m else ""
 
     return {"version": field("version"), "doi": field("doi"), "repository": field("repository"),
-            "shortTitle": field("shortTitle") or "Hagiographies"}
+            "viewer": field("viewer"), "shortTitle": field("shortTitle") or "Hagiographies"}
 
 
-def readme(meta: dict, build: dict, html_sha: str) -> str:
+def readme(meta: dict, build: dict, html_sha: str, html_path: str) -> str:
+    """README in Markdown that also reads as plain text (written as README.md and README.txt)."""
     doi = meta["doi"] if meta["doi"] and meta["doi"] != "TBD" else "to be assigned"
-    return f"""Database of Fluid Hagiographies of Long Tenth-Century Lotharingia
+    online = (f"- **Online (always the latest version):** {meta['viewer']}\n"
+              if meta["viewer"] and meta["viewer"] != "TBD" else "")
+    repo = (f"- **Repository:** {meta['repository']}\n"
+            if meta["repository"] and meta["repository"] != "TBD" else "")
+    pages = ""
+    if "/" in html_path:
+        folder = html_path.rsplit("/", 1)[0]
+        pages = (f"\n`{folder}/` is published with GitHub Pages: `{folder}/index.html` forwards to "
+                 f"`{html_path}`, so the online address always shows the latest release.\n")
+    return f"""# Database of Fluid Hagiographies of Long Tenth-Century Lotharingia
+
 M-PATCH, Ghent University
-==================================================================
 
-Version:       {meta['version']}
-DOI:           {doi}
-Export date:   {build['exportDate']} (date of the SQLite export)
-Built:         {build['builtAt']} (code {build['gitCommit']}, Pihka {build['pihkaCommit']})
+- **Version:** {meta['version']}
+- **DOI:** {doi}
+- **Export date:** {build['exportDate']} (date of the SQLite export)
+- **Built:** {build['builtAt']} (code {build['gitCommit']}, Pihka {build['pihkaCommit']})
+{online}{repo}
+## Files
 
-FILES
+- **`hagiographies.sqlite`**: the dataset, a SQLite 3 database exported from
+  the project's PostgreSQL database. Links to the project's restricted working
+  files and placeholder links are left out of this public copy. Open it with
+  any SQLite tool, e.g. the sqlite3 command line shell or DB Browser for
+  SQLite (https://sqlitebrowser.org/).
+  sha256 `{build['sha256']}`
+- **`{html_path}`**: a browser for the same data, in one self-contained file.
+  Double-click it to open it in a current web browser (Chrome, Edge, Firefox,
+  Safari 16.4+). It needs no installation and no server. It embeds an
+  identical copy of `hagiographies.sqlite` (the front page shows its sha256)
+  and opens it in memory; the deposited database file is never changed.
+  sha256 `{html_sha}`
+- **`SHA256SUMS`**: checksums of both files (check with: `sha256sum -c SHA256SUMS`).
+- **`README.md`** and **`README.txt`**: this text (identical files).
+{pages}
+## Network use
 
-  hagiographies.sqlite   The dataset: a SQLite 3 database exported from the
-                         project's PostgreSQL database. Links to the project's
-                         restricted working files and placeholder links are
-                         left out of this public copy. Open it with any SQLite
-                         tool, e.g. the sqlite3 command line shell or DB Browser
-                         for SQLite (https://sqlitebrowser.org/).
-                         sha256 {build['sha256']}
+The browser works offline, with one exception: digitised manuscript images are
+shown with IIIF. Their manifests and images are loaded live from the
+institutions that hold them, and remain under those holders' rights and terms
+of use. Without a network connection those viewers stay empty.
 
-  hagiographies.html     A browser for the same data, in one self-contained
-                         file. Double-click it to open it in a current web
-                         browser (Chrome, Edge, Firefox, Safari 16.4+). It needs
-                         no installation and no server. It embeds an identical
-                         copy of hagiographies.sqlite (the front page shows its
-                         sha256) and opens it in memory; the deposited database
-                         file is never changed.
-                         sha256 {html_sha}
+## Licences
 
-  SHA256SUMS             Checksums of both files (check with: sha256sum -c SHA256SUMS).
-
-NETWORK USE
-
-  The browser works offline, with one exception: digitised manuscript images
-  are shown with IIIF. Their manifests and images are loaded live from the
-  institutions that hold them, and remain under those holders' rights and
-  terms of use. Without a network connection those viewers stay empty.
-
-LICENCES
-
-  Data (hagiographies.sqlite and the data shown in the browser): Creative
+- **Data** (`hagiographies.sqlite` and the data shown in the browser): Creative
   Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
   https://creativecommons.org/licenses/by-sa/4.0/
-
-  Code of the browser: MIT licence, https://opensource.org/license/mit
+- **Code of the browser:** MIT licence, https://opensource.org/license/mit .
   It is built on Pihka (GhentCDH, https://github.com/GhentCDH/pihka, MIT) and
   includes third-party software under its own licences, including Preact (MIT),
   SQLite (public domain), MapLibre GL JS (BSD-3-Clause), PMTiles (BSD-3-Clause)
   and fflate (MIT). The basemap uses OpenStreetMap data (ODbL) via Protomaps.
-
-  TIFY IIIF viewer v0.36.2 is licensed under the GNU Affero General Public
+- **TIFY IIIF viewer v0.36.2** is licensed under the GNU Affero General Public
   License v3.0 (AGPL-3.0). Its source code is available at
   https://github.com/tify-iiif-viewer/tify (tag v0.36.2).
+- **Excluded from these licences:** the UGent Panno fonts and the Ghent
+  University and GhentCDH logos. They are trademarks and property of Ghent
+  University and may not be reused outside this work.
 
-  Excluded from these licences: the UGent Panno fonts and the Ghent University
-  and GhentCDH logos. They are trademarks and property of Ghent University and
-  may not be reused outside this work.
+## Credits
 
-CREDITS
+See the Credits page in the browser for the M-PATCH project team, Ghent Centre
+for Digital Humanities (GhentCDH) and the funding (FWO I004326N), and for the
+full third-party notices.
+"""
 
-  See the Credits page in hagiographies.html for the M-PATCH project team,
-  Ghent Centre for Digital Humanities (GhentCDH) and the funding (FWO
-  I004326N), and for the full third-party notices.
+
+INDEX_REDIRECT = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Database of Fluid Hagiographies of Long Tenth-Century Lotharingia</title>
+<meta http-equiv="refresh" content="0; url=hagiographies.html">
+<link rel="canonical" href="hagiographies.html">
+</head>
+<body><p><a href="hagiographies.html">Open the Database of Fluid Hagiographies</a>.</p></body>
+</html>
 """
 
 
@@ -746,6 +762,8 @@ def main() -> None:
                         help="refuse TBD/preview metadata and a dirty git tree")
     parser.add_argument("--doi-pending", action="store_true",
                         help='with --release: accept doi "TBD" (a release before the Zenodo deposit exists)')
+    parser.add_argument("--html-dir", default="",
+                        help="put hagiographies.html in this subfolder with an index.html redirect (GitHub Pages, e.g. docs)")
     parser.add_argument("--out", type=Path, default=DIST, help="output directory (default front/dist)")
     parser.add_argument("--no-check", action="store_true", help="skip the node --check syntax pass")
     args = parser.parse_args()
@@ -817,11 +835,19 @@ def main() -> None:
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
     html_bytes = html.encode("utf-8")
-    (out / "hagiographies.html").write_bytes(html_bytes)
+    html_path = f"{args.html_dir.strip('/')}/hagiographies.html" if args.html_dir else "hagiographies.html"
+    (out / html_path).parent.mkdir(parents=True, exist_ok=True)
+    (out / html_path).write_bytes(html_bytes)
+    if args.html_dir:
+        # GitHub Pages: index.html forwards to the viewer; .nojekyll skips Jekyll.
+        (out / html_path).with_name("index.html").write_text(INDEX_REDIRECT, encoding="utf-8")
+        (out / html_path).with_name(".nojekyll").write_text("", encoding="ascii")
     (out / "hagiographies.sqlite").write_bytes(db)
     html_sha = sha256(html_bytes)
-    (out / "SHA256SUMS").write_text(f"{html_sha}  hagiographies.html\n{db_sha}  hagiographies.sqlite\n", encoding="ascii")
-    (out / "README.txt").write_text(readme(meta, build, html_sha), encoding="utf-8")
+    (out / "SHA256SUMS").write_text(f"{html_sha}  {html_path}\n{db_sha}  hagiographies.sqlite\n", encoding="ascii")
+    text = readme(meta, build, html_sha, html_path)
+    (out / "README.md").write_text(text, encoding="utf-8")
+    (out / "README.txt").write_text(text, encoding="utf-8")
 
     # Sanity: the restricted share host must only exist inside base64/gzip payloads.
     if "files.m-patch.ugent.be" in html:
@@ -844,7 +870,7 @@ def main() -> None:
         ("other assets (CSS, glyphs, svg, json)", other + stats.css_images),
     ]
     rows.append(("rest (HTML, inline CSS, bootstrap, manifest)", len(html_bytes) - sum(n for _, n in rows)))
-    print(f"compose: wrote {rel(out / 'hagiographies.html')} ({human(len(html_bytes)).strip()})")
+    print(f"compose: wrote {rel(out / html_path)} ({human(len(html_bytes)).strip()})")
     for label, n in rows:
         print(f"  {human(n)}  {label}")
     print(f"  export date {build['exportDate']}, db sha256 {db_sha[:16]}…, code {build['gitCommit']}, pihka {build['pihkaCommit']}")

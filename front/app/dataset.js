@@ -7,7 +7,7 @@
 export default {
     title: "Database of Fluid Hagiographies of Long Tenth-Century Lotharingia",
     shortTitle: "Hagiographies",
-    version: "0.1.0",
+    version: "0.1.1",
     /** ISO date (YYYY-MM-DD) of the SQLite export; null in the decomposed build. */
     exportDate: globalThis.__HAGIO_BUILD__?.exportDate ?? null,
     /** Build facts injected by compose.py (exportDate, builtAt, sha256, gitCommit, pihkaCommit); null when decomposed. */
@@ -29,6 +29,8 @@ export default {
     },
     doi: "TBD",
     repository: "https://github.com/GhentCDH/fluid-hagiographies",
+    /** GitHub Pages copy of the viewer (docs/ of the data repository): always the latest release. */
+    viewer: "https://ghentcdh.github.io/fluid-hagiographies/",
     project: {
         name: "M-PATCH",
         url: "https://m-patch.ugent.be/en",
