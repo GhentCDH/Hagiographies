@@ -160,7 +160,9 @@ def die(message: str) -> None:
 
 
 def rel(path: Path) -> str:
-    return path.resolve().relative_to(FRONT).as_posix()
+    """Path below front/ for messages; absolute when --out points elsewhere."""
+    p = path.resolve()
+    return p.relative_to(FRONT).as_posix() if p.is_relative_to(FRONT) else str(p)
 
 
 def key_of(path: Path) -> str:
