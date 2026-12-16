@@ -43,7 +43,8 @@ just util_open                # open the gateway (Mathesar) in the browser
 
 just front_serve              # decomposed browser over the SQLite export on :9162 (front/, host)
 just front_config             # regenerate front/app/config.generated.js from the Mathesar JSON
-just front_compose            # front/dist/hagiographies.html (+ .sqlite, SHA256SUMS, README.txt); --release for a deposit
+just front_compose            # front/dist/hagiographies.html (+ .sqlite, SHA256SUMS, README.md/.txt); --release for a deposit
+just data_release X.Y.Z       # PRD → SQLite → viewer, then commit + tag vX.Y.Z + GitHub release in GhentCDH/fluid-hagiographies (temp dir; --source qas, --no-push, --note)
 ```
 
 The import and reset recipes were removed in October 2026: `pg_validate`, `pg_import`, `pg_reimport`, `pg_schema_create`, `pg_schema_drop`, `pg_reset`, `reinit` and `iiif_*`. Do not re-add them.
@@ -97,6 +98,7 @@ Consequences:
   - `front/app/prepare.js` reshapes the in-memory copy: it hides restricted `files.m-patch.ugent.be` and placeholder links, unwraps IIIF manifests and adds derived columns. Its `PUBLIC_FILTER_SQL` part (the link removal) is also applied by `compose.py`, then VACUUM, to the copy it embeds and deposits, so the published `.sqlite` never contains those URLs.
   - It reads `public` column names. A rename must update `front/app/prepare.js`, `front/app/config.js` and `front_config`, like the other name-based consumers.
   - See `front/README.md` and `front/TASKS.md`.
+- **Data releases** go to the separate repo **GhentCDH/fluid-hagiographies** (`front/tools/data_release.py`): `hagiographies.sqlite`, `docs/hagiographies.html` (GitHub Pages), `SHA256SUMS`, `README.md` = `README.txt`, `CHANGELOG.md`, plus `CITATION.cff`/`.zenodo.json` from the data paper. Built in a temp dir: **no data is ever committed to this repo.** The version must equal `front/app/dataset.js`. Data licence CC BY-SA 4.0.
 - **`scripts/`** — `backup_prd.sh`, `backup_qas.sh` and `clone_prd_to_qas.sh`.
 
 ### Data model

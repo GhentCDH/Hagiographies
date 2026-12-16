@@ -15,7 +15,7 @@ export const menu = [aboutData, credits];
  */
 export const footer = {
     credits:
-        "Data: CC BY 4.0. Code: MIT. The UGent Panno typeface and the GhentCDH logo are not covered by these licences.",
+        "Data: CC BY-SA 4.0. Code: MIT. The UGent Panno typeface and the GhentCDH logo are not covered by these licences.",
     links: [
         { label: "Ghent University", href: "https://www.ugent.be/en" },
         { label: "GhentCDH", href: "https://www.ghentcdh.ugent.be" },

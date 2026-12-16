@@ -56,7 +56,7 @@ just front_compose --release   # refuses while the DOI is TBD, the version is a 
 
 ## Licences
 
-- Data: CC BY 4.0. Code in `front/`: MIT.
+- Data: CC BY-SA 4.0. Code in `front/`: MIT.
 - Pihka: MIT. TIFY: AGPL-3.0 (source: https://github.com/tify-iiif-viewer/tify). MapLibre GL JS and PMTiles: BSD-3. SQLite Wasm: Apache-2.0 (SQLite itself is public domain). Preact: MIT.
 - **Not covered:** the UGent Panno typeface and the GhentCDH logo remain the property of Ghent University.
 - IIIF images are loaded live from their holding institutions and stay under those institutions' terms.
