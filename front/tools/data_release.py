@@ -11,7 +11,7 @@ Steps, all in a temporary directory (front/dist and data/ are not touched):
    vX.Y.Z not yet in the data repository.
 2. Dataflow (Docker) exports the PostgreSQL ``public`` schema to SQLite. It only
    reads from the database.
-3. compose.py --release --doi-pending --html-dir docs builds the public
+3. compose.py --release --html-dir docs builds the public
    hagiographies.sqlite, docs/hagiographies.html (+ docs/index.html redirect and
    docs/.nojekyll for GitHub Pages), SHA256SUMS, README.md and README.txt.
 4. The data repository is cloned, the files are copied in, CHANGELOG.md
@@ -33,6 +33,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+from compose import dataset_meta
 
 ROOT = Path(__file__).resolve().parents[2]
 FRONT = ROOT / "front"
@@ -79,12 +81,6 @@ def query(dsn: str, sql: str) -> str:
     return res.stdout.strip()
 
 
-def dataset_version() -> str:
-    text = (FRONT / "app" / "dataset.js").read_text(encoding="utf-8")
-    m = re.search(r'^\s*version:\s*"([^"]*)"', text, re.M)
-    return m.group(1) if m else ""
-
-
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("version", help="release version X.Y.Z; must equal front/app/dataset.js")
@@ -98,8 +94,9 @@ def main() -> None:
     version, tag = args.version, f"v{args.version}"
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         die(f"version must be X.Y.Z, got {version!r}")
-    if dataset_version() != version:
-        die(f'front/app/dataset.js has version "{dataset_version()}"; set it to "{version}" and commit first')
+    meta = dataset_meta()
+    if meta["version"] != version:
+        die(f'front/app/dataset.js has version "{meta["version"]}"; set it to "{version}" and commit first')
     if run(["git", "status", "--porcelain"], cwd=ROOT, capture=True):
         die("the code tree is dirty; commit first (the release records the code commit)")
     dsn = os.environ.get(SOURCES[args.source], "")
@@ -136,10 +133,10 @@ def main() -> None:
         if not export.is_file():
             die("Dataflow wrote no SQLite file")
 
-        print("[3/5] compose the deposit (compose.py --release --doi-pending)")
+        print("[3/5] compose the deposit (compose.py --release)")
         dist = work / "dist"
         run(["uv", "run", "--no-project", "python", str(FRONT / "tools" / "compose.py"),
-             "--db", str(export), "--out", str(dist), "--release", "--doi-pending",
+             "--db", str(export), "--out", str(dist), "--release",
              "--html-dir", HTML_DIR], cwd=ROOT)
         for f in FILES:
             if not (dist / f).is_file():
@@ -167,7 +164,7 @@ def main() -> None:
             "- Rows: " + ", ".join(f"{t} {n}" for t, n in counts.items()),
             f"- sha256: `hagiographies.sqlite` {sha['hagiographies.sqlite']}",
             f"- sha256: `{HTML_DIR}/hagiographies.html` {sha[f'{HTML_DIR}/hagiographies.html']}",
-            "- DOI: to be assigned (Zenodo)",
+            f"- DOI (all versions): https://doi.org/{meta['doi']}",
             *(["", "Changes:", ""] + [f"- {n}" for n in args.note] if args.note else []),
             "",
         ])

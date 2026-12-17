@@ -1,6 +1,6 @@
 # front/: Hagiographies browser
 
-A static browser for the SQLite export of the Hagiographies database (M-PATCH prototype corpus). It has:
+A static browser for the [Fluid Hagiographies dataset](https://doi.org/10.5281/zenodo.25332133). It has:
 - faceted perspectives: texts, codices, manuscripts, editions, publications, places and authors;
 - full-text search;
 - IIIF viewers (TIFY) for digitised codices;
@@ -25,17 +25,18 @@ git submodule update --init front/vendor/pihka   # once
 just front_serve          # http://localhost:9162/ — links data/hagiographies_full_export.sqlite in
 just front_config         # after changing the Mathesar record summaries / column display JSON
 just front_compose        # → front/dist/: hagiographies.html, hagiographies.sqlite, SHA256SUMS, README.txt
-just front_compose --release   # refuses while the DOI is TBD, the version is a preview or the tree is dirty
+just front_compose --release   # refuses if the DOI is missing, the version is a preview or the tree is dirty
 ```
 
 `front_serve` uses `tools/serve.py`, a stdlib server with HTTP Range support. The PMTiles basemap needs Range requests, and `python -m http.server` does not answer them.
 
 ## Releasing a dataset version
 
-1. Refresh the export from the curated database: `just db_clone_qas` (or a PRD clone), then `just pg_export_sqlite`. This overwrites the local Docker database.
-2. In `app/dataset.js`, set `version` and, once the repository has reserved it, `doi`.
-3. Commit, then run `just front_compose --release`.
-4. Deposit the four files in `front/dist/` as one version on the repository: `hagiographies.html`, `hagiographies.sqlite`, `SHA256SUMS` and `README.txt`. The `.sqlite` there is the **public copy**: compose removes restricted (`files.m-patch.ugent.be`) and placeholder links, then VACUUMs, and the HTML embeds that same copy. The page shows the sha256 of the database it embeds, so readers can match the two files.
+1. Set `version` in `app/dataset.js` and commit. Keep the Zenodo DOI for all versions unchanged.
+2. Run `just data_release X.Y.Z --no-push` to check the build from PRD.
+3. For a new release, run `just data_release X.Y.Z`. Publishing the GitHub release triggers Zenodo archiving.
+
+The published `.sqlite` is the **public copy**: compose removes restricted (`files.m-patch.ugent.be`) and placeholder links, then VACUUMs, and the HTML embeds that same copy. The page shows the sha256 of the database it embeds, so readers can match the two files.
 
 ## How it is put together
 

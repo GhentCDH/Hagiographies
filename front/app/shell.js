@@ -23,7 +23,7 @@ import {
 } from "../vendor/pihka/pihka/core/ui/index.js";
 import { preferredView } from "../vendor/pihka/pihka/core/ui/runtime/perspectives.js";
 import config from "./config.js";
-import dataset, { citeDataset } from "./dataset.js";
+import dataset, { citationText } from "./dataset.js";
 import { datasetInfo } from "./dataset-info.js";
 
 const GlobalSearchInput = registeredComponent("control", "global-search");
@@ -245,9 +245,6 @@ function EntityTiles({ perspectives, store, lang }) {
 
 function DatasetBox() {
     const info = useQuery(() => datasetInfo, []);
-    const doi = dataset.doi && dataset.doi !== "TBD"
-        ? h("a", { href: /^https?:/.test(dataset.doi) ? dataset.doi : `https://doi.org/${dataset.doi}`, ...external }, dataset.doi)
-        : "to be assigned";
     const repository = dataset.repository && dataset.repository !== "TBD"
         ? h("a", { href: dataset.repository, ...external }, dataset.repository)
         : "to be announced";
@@ -263,7 +260,7 @@ function DatasetBox() {
                 "Data ", h("a", { href: dataset.licence.dataUrl, ...external }, dataset.licence.data),
                 ", code ", h("a", { href: dataset.licence.codeUrl, ...external }, dataset.licence.code),
                 ". ", dataset.licence.excluded, ".")),
-            row("DOI", doi),
+            row("DOI (all versions)", h("a", { href: dataset.doiUrl, ...external }, dataset.doi)),
             row("Repository", repository),
             row("File size", info.loading ? "…" : formatBytes(info.data?.bytes)),
             row("SHA-256", info.loading ? "…" : sha ? h("code", { class: "hash" }, sha) : "not available"),
@@ -278,7 +275,8 @@ function CiteBox() {
     return h("section", { class: "cite-box", "aria-labelledby": "cite-box-title" },
         h("h2", { id: "cite-box-title" }, "How to cite"),
         h("p", null, "If you use this dataset, please cite it:"),
-        h("blockquote", { class: "citation" }, citeDataset(dataset)),
+        h("blockquote", { class: "citation" }, citationText(dataset), " ",
+            h("a", { href: dataset.doiUrl, ...external }, dataset.doiUrl)),
         h("p", null, "For the M-PATCH approach, cite:"),
         h("blockquote", { class: "citation" }, dataset.paper.text, " ",
             h("a", { href: dataset.paper.url, ...external }, dataset.paper.url)),

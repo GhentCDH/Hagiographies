@@ -2,7 +2,7 @@
 /**
  * Facts about this dataset version, shown on the front page and in the
  * credits. `exportDate` is filled in by the compose step (front/tools/compose.py);
- * `doi` stays "TBD" until the Zenodo deposit exists.
+ * `doi` identifies all versions of the dataset on Zenodo.
  */
 export default {
     title: "Database of Fluid Hagiographies of Long Tenth-Century Lotharingia",
@@ -27,7 +27,8 @@ export default {
         excluded:
             "UGent Panno fonts and the GhentCDH logo are not covered by these licences",
     },
-    doi: "TBD",
+    doi: "10.5281/zenodo.25332133",
+    get doiUrl() { return `https://doi.org/${this.doi}`; },
     repository: "https://github.com/GhentCDH/fluid-hagiographies",
     /** GitHub Pages copy of the viewer (docs/ of the data repository): always the latest release. */
     viewer: "https://ghentcdh.github.io/fluid-hagiographies/",
@@ -36,9 +37,9 @@ export default {
         url: "https://m-patch.ugent.be/en",
         grant: "FWO I004326N",
     },
-    /** Recommended citation for the dataset; doi/version are substituted by citeDataset(). */
+    /** Recommended citation for the dataset; the viewer appends the linked DOI. */
     citation:
-        "Vanderputten, S., Hellebaut, L., Breitbarth, A., Digiaro, F., Ghiotto, O., Moreel, T., Huybrecht, K., Adriaenssens, L., Gevaert, S., & Zeegers, F. (2026). Database of Fluid Hagiographies of Long Tenth-Century Lotharingia (Version {version}) [Data set]. Ghent University. {doi}",
+        "Vanderputten, S., Hellebaut, L., Breitbarth, A., Digiaro, F., Ghiotto, O., Moreel, T., Huybrecht, K., Adriaenssens, L., Gevaert, S., & Zeegers, F. (2026). Database of Fluid Hagiographies of Long Tenth-Century Lotharingia (Version {version}) [Data set]. Ghent University.",
     /** Article describing the M-PATCH approach. */
     paper: {
         text:
@@ -47,10 +48,7 @@ export default {
     },
 };
 
-/** The dataset citation with version and DOI filled in. */
-export function citeDataset(ds) {
-    const doi = ds.doi && ds.doi !== "TBD"
-        ? (/^https?:/.test(ds.doi) ? ds.doi : `https://doi.org/${ds.doi}`)
-        : "DOI to be assigned.";
-    return ds.citation.replace("{version}", ds.version).replace("{doi}", doi);
+/** Citation text preceding the linked DOI. */
+export function citationText(ds) {
+    return ds.citation.replace("{version}", ds.version);
 }

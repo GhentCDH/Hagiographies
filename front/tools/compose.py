@@ -668,7 +668,7 @@ def dataset_meta() -> dict:
 
 def readme(meta: dict, build: dict, html_sha: str, html_path: str) -> str:
     """README in Markdown that also reads as plain text (written as README.md and README.txt)."""
-    doi = meta["doi"] if meta["doi"] and meta["doi"] != "TBD" else "to be assigned"
+    doi = f"https://doi.org/{meta['doi']}" if meta["doi"] not in ("", "TBD") else "to be assigned"
     online = (f"- **Online (always the latest version):** {meta['viewer']}\n"
               if meta["viewer"] and meta["viewer"] != "TBD" else "")
     repo = (f"- **Repository:** {meta['repository']}\n"
@@ -683,7 +683,7 @@ def readme(meta: dict, build: dict, html_sha: str, html_path: str) -> str:
 M-PATCH, Ghent University
 
 - **Version:** {meta['version']}
-- **DOI:** {doi}
+- **DOI (all versions):** {doi}
 - **Export date:** {build['exportDate']} (date of the SQLite export)
 - **Built:** {build['builtAt']} (code {build['gitCommit']}, Pihka {build['pihkaCommit']})
 {online}{repo}

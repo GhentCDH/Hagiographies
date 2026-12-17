@@ -4,6 +4,10 @@ PostgreSQL database of hagiographic texts, manuscripts and editions, curated thr
 a Mathesar admin UI and exported to SQLite. The PostgreSQL database is the single
 source of truth. The original Excel import was a one-off and is no longer used.
 
+[Browse Fluid Hagiographies](https://ghentcdh.github.io/fluid-hagiographies/) or
+[download the dataset and viewer from Zenodo](https://doi.org/10.5281/zenodo.25332133).
+The permanent dataset DOI is `10.5281/zenodo.25332133` (all versions).
+
 ## Commands
 
 ```sh

@@ -6,7 +6,7 @@
  * Third-party licences were checked against the vendored LICENSE files and
  * THIRD-PARTY-NOTICES.md in front/vendor/pihka (Pihka at d1cc57f).
  */
-import dataset, { citeDataset } from "../dataset.js";
+import dataset, { citationText } from "../dataset.js";
 
 const ext = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 
@@ -67,7 +67,8 @@ the Long Tenth Century</i>.</p>
 
 <h2>How to cite</h2>
 <p>The dataset:</p>
-<blockquote class="citation">${citeDataset(dataset)}</blockquote>
+<blockquote class="citation">${citationText(dataset)}
+${ext(dataset.doiUrl, dataset.doiUrl)}</blockquote>
 <p>The M-PATCH approach:</p>
 <blockquote class="citation">${dataset.paper.text}
 ${ext(dataset.paper.url, dataset.paper.url)}</blockquote>

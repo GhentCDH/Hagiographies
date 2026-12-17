@@ -17,7 +17,9 @@ during the Long Tenth Century (c. 880–1030).</p>
 You can follow these links to see which codices contain a particular text, what other
 works appear alongside it and which manuscripts editors consulted.</p>
 <p>The database was developed as part of M-PATCH at Ghent University. This browser
-provides access to a specific, citable version of the database.</p>
+shows version ${dataset.version} of the database. Zenodo archives the dataset and its
+viewer under a permanent DOI covering all versions,
+<a href="${dataset.doiUrl}" target="_blank" rel="noopener">${dataset.doi}</a>.</p>
 
 <h2>Feedback</h2>
 <p>Questions about the data or suggestions for corrections are welcome. Email the
