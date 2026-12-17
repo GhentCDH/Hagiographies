@@ -58,8 +58,10 @@
     --ugent-yellow-soft: #fff4bd;
     --ugent-ink: #202020;
 
-    --ugent-font-display: 'UGent Panno', Arial, Helvetica, sans-serif;
-    --ugent-font-text: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+    --ugent-font-text: Arial, sans-serif;
+    --ugent-font-display: 'UGent Panno', var(--ugent-font-text);
+    --pihka-font: var(--ugent-font-text);
+    --pihka-font-display: var(--ugent-font-display);
 
     /* Semantic tokens: light value, dark value. light-dark() follows the
        used color-scheme, which section 3 sets for every theme state. */
@@ -179,8 +181,8 @@
     --pico-form-element-focus-color: color-mix(in oklab, var(--ugent-focus) 45%, transparent);
 
     --pico-switch-checked-background-color: var(--ugent-accent);
-    --pico-range-thumb-color: var(--ugent-accent);
-    --pico-range-thumb-active-color: var(--ugent-accent-hover);
+    --pico-range-thumb-color: var(--ugent-yellow);
+    --pico-range-thumb-active-color: var(--ugent-yellow);
     --pico-progress-color: var(--ugent-accent);
 
     --pico-table-border-color: var(--ugent-border);
@@ -190,8 +192,10 @@
     --pico-blockquote-border-color: var(--ugent-accent);
     --pico-blockquote-footer-color: var(--ugent-muted);
 
-    /* Pihka aliases (base.css) resolve through the Pico variables above;
-       --accent is set directly so it follows the link colour. */
+    /* Pihka uses resin for sliders and highlights, and accent for links. */
+    --resin: var(--ugent-yellow);
+    --resin-deep: var(--ugent-yellow);
+    accent-color: var(--ugent-yellow);
     --accent: var(--ugent-accent);
     --pihka-font-small: .875rem;
 }
@@ -206,7 +210,6 @@
 }
 
 html {
-    accent-color: var(--ugent-accent);
     scrollbar-color: var(--ugent-border-strong) var(--ugent-sunken);
 }
 
@@ -228,7 +231,7 @@ label, legend, summary, th, caption, dt,
 .ugent-brand, .ugent-tabs, .ugent-crumbs, .eyebrow,
 .site-footer, .view-toggles, .faceted-toolbar, .faceted-info, .faceted-pagination,
 .facet-header, .facet-label, .facet-dropdown-trigger, .text-meta, .column-type,
-.perspective-card-name, .entity-tile-count, .entity-tile-name,
+.perspective-section-title, .perspective-card-name, .entity-tile-count, .entity-tile-name,
 .iiif-badge, .search-results-summary,
 .ugent-tabs li, .ugent-crumbs li, .footer-links li {
     font-family: var(--ugent-font-display);
@@ -424,17 +427,31 @@ article,
 
 /* Tab bar: Home, perspectives, pages. The current one is UGent yellow. */
 .ugent-tabs {
-    display: block;
-    border-bottom: 3px solid var(--ugent-blue);
-    padding: 0;
-}
-.ugent-tabs ul {
     display: flex;
     flex-wrap: wrap;
+    column-gap: 1rem;
+    border-bottom: 3px solid var(--ugent-blue);
+    padding-block: 0;
+}
+#app .ugent-tabs > ul {
+    display: flex;
+    flex-wrap: nowrap;
     gap: 0;
     margin: 0;
-    padding-block: 0;
+    padding: 0;
     list-style: none;
+    white-space: nowrap;
+}
+.ugent-tabs .concept-tabs {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+}
+#app .ugent-tabs > .info-tabs {
+    margin-inline-start: auto;
+}
+.ugent-tabs .info-tabs a:not([aria-current]) {
+    color: var(--ugent-muted);
 }
 .ugent-tabs li {
     margin: 0;
@@ -482,20 +499,15 @@ article,
     padding-inline: .5em;
 }
 
+@media (max-width: 50rem) {
+    .ugent-tabs a { padding: .55rem .65rem; }
+}
+
 @media (max-width: 40rem) {
     .ugent-brand strong { font-size: 1.3rem; }
     .ugent-header-tools { inline-size: 100%; flex-wrap: wrap; }
     .ugent-header-tools .global-search { flex: 1 1 auto; }
     .ugent-header-tools .global-search input[type="search"] { inline-size: 100%; max-inline-size: none; }
-    /* One scrollable row of tabs instead of five wrapped rows
-       (#app beats base.css's #app > header nav > ul wrap rule). */
-    #app .ugent-tabs > ul {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        overscroll-behavior-x: contain;
-        scrollbar-width: thin;
-    }
-    .ugent-tabs a { padding: .55rem .7rem; white-space: nowrap; }
 }
 
 /* ─── 9. Footer ──────────────────────────────────────────────────────── */
@@ -936,8 +948,7 @@ tbody tr:hover > * {
    the table, the facet sidebar, the map and the IIIF viewer their own
    scrollbars. Here everything flows in one page with one scrollbar: tables
    grow to their full length (they keep only a horizontal scrollbar when
-   wider than the page), the sidebar scrolls with the page, and the map and
-   viewer get a fixed height relative to the window. */
+   wider than the page), the sidebar scrolls with the page except alongside a map. */
 :root #app:has(.faceted-content .table-scroll.fill-height) {
     position: static;
     height: auto;
@@ -963,9 +974,31 @@ tbody tr:hover > * {
     max-height: none;
     overflow: visible;
 }
-:root .map-list-section.fill-height,
-:root .map-canvas.fill-height {
-    block-size: clamp(18rem, 75dvh, 60rem);
+/* Shared by list and record maps. Leave the footer and related records
+   in normal flow below the map. */
+.map-viewport:has(.map-canvas) {
+    display: flex;
+    flex-direction: column;
+    block-size: max(18rem, 100dvh - var(--map-top, 0px));
+}
+:root .map-viewport .fill-height {
+    flex: 1 1 0;
+    margin: 0;
+}
+:root .faceted-view:has(.map-viewport) {
+    gap: 1rem;
+}
+@media (width > 768px) {
+    :root .faceted-view:has(.map-viewport) .facet-sidebar {
+        contain: size;
+        align-self: stretch;
+        overflow-y: auto;
+    }
+}
+@media (width <= 768px) {
+    :root .faceted-view:has(.map-viewport) .faceted-content {
+        grid-row: 1;
+    }
 }
 :root .iiif-detail-view.fill-height {
     block-size: clamp(24rem, 80dvh, 64rem);

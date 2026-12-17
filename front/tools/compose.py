@@ -335,6 +335,9 @@ class Stats:
 
 def inline_css(path: Path, stats: Stats) -> str:
     css = path.read_text(encoding="utf-8")
+    if path == PIHKA / "core/assets/stylesheets/base.css":
+        # The UGent theme replaces both Pihka font families.
+        css = re.sub(r"@font-face\s*\{[^}]*\}", "", css)
     if re.search(r"@import\s", css):
         die(f"{rel(path)}: @import is not supported by compose")
 

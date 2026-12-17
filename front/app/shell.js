@@ -41,8 +41,9 @@ const ghentcdhLogo = (height, extra = {}) => [
 ];
 const PIHKA_URL = "https://github.com/GhentCDH/Pihka";
 
-const SITE_TITLE = "Hagiographies";
-const SITE_SUBTITLE = "M-PATCH prototype corpus";
+const SITE_TITLE = dataset.shortTitle;
+const HOME_TITLE = `Database of ${SITE_TITLE}`;
+const SITE_SUBTITLE = "Latin hagiography in the Long Tenth Century";
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
 const isExternal = (href) => /^https?:\/\//i.test(href || "");
@@ -112,13 +113,15 @@ export function Header({ crumbs = null, lang, languages = null, onLangChange = n
                     h(LangSwitcher, { lang, languages, onChange: onLangChange }),
             ),
         ),
-        h("nav", { class: "ugent-tabs", "aria-label": "Main" },
-            h("ul", { class: "container-fluid" },
+        h("nav", { class: "ugent-tabs container-fluid", "aria-label": "Main" },
+            h("ul", { class: "concept-tabs" },
                 tab("home", buildPath("/"), "Home", !current),
                 ...navPerspectives().map((p) =>
                     tab(`p-${p.id}`, buildPath(`/${p.id}`), localize(p.label, lang, p.name || p.id), current === p.id),
                 ),
-                ...(menu || []).map((item, i) => {
+            ),
+            menu?.length > 0 && h("ul", { class: "info-tabs" },
+                ...menu.map((item, i) => {
                     const href = typeof item.href === "string" ? item.href : buildPath(`/${lang}/page/${item.id}`);
                     const active = current === "page" && route?.id === item.id;
                     return tab(`m-${item.id || i}`, href, localize(item.label, lang, item.id || item.href), active);
@@ -297,21 +300,26 @@ export function Home({ perspectives = [], store, lang = "en" }) {
     const aboutHref = buildPath(`/${lang}/page/about-data`);
     return h("div", { class: "home" },
         h("section", { class: "intro", "aria-labelledby": "intro-title" },
-            h("p", { class: "eyebrow" }, "M-PATCH prototype corpus"),
-            h("h1", { id: "intro-title" }, "Hagiographies"),
+            h("h1", { id: "intro-title" }, HOME_TITLE),
             h("p", null,
-                "Medieval Latin hagiographic texts, the manuscripts that transmit them, ",
-                "the codices that hold those manuscripts, and their printed editions."),
+                "A relational database documenting the complete currently known manuscript and printed ",
+                "record of 189 Latin hagiographies composed in Lotharingia during the Long Tenth Century ",
+                "(c. 880–1030), comprising approximately 1,600 manuscripts and 800 printed editions."),
             h("p", null,
+                "By linking works and their material witnesses to harmonized metadata on the contexts of ",
+                "their production and circulation, the database enables researchers to investigate patterns ",
+                "of textual transmission and reception, situate textual fluidity and plurality in their ",
+                "historical contexts, and examine the manuscript sources and editorial practices ",
+                "underpinning printed editions."),
+            h("p", null,
+                "The database was developed as part of ",
                 h("a", { href: dataset.project.url, ...external }, "M-PATCH"),
-                " builds a reusable, modular infrastructure for the multidisciplinary annotation ",
-                "of historical texts in all their material forms: digitised images through IIIF, ",
-                "transcriptions and linked annotations. It is tested on this prototype corpus of ",
-                "tenth-century Latin hagiographies from Lotharingia: about 190 texts, 1,600 ",
-                "manuscripts and 780 editions."),
+                ", a reusable, modular research infrastructure for the multidisciplinary study and annotation ",
+                "of historical texts in their various material forms, integrating digitised images through ",
+                "IIIF, transcriptions, and linked annotations."),
             h("p", null,
-                "This browser is the static, citable companion of one dataset version. Everything ",
-                "runs in your browser, from the SQLite file embedded in this page. ",
+                "This browser provides a static, citable interface to a specific version of the dataset. ",
+                "Everything runs locally in your browser, using the SQLite database embedded in this page. ",
                 h("a", { href: aboutHref }, "About the data"), "."),
         ),
         h("section", { class: "browse", "aria-labelledby": "browse-title" },
