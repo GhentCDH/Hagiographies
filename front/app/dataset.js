@@ -6,8 +6,8 @@
  */
 export default {
     title: "Database of Fluid Hagiographies of Long Tenth-Century Lotharingia",
-    shortTitle: "Hagiographies",
-    version: "0.1.1",
+    shortTitle: "Fluid Hagiographies",
+    version: "0.1.4",
     /** ISO date (YYYY-MM-DD) of the SQLite export; null in the decomposed build. */
     exportDate: globalThis.__HAGIO_BUILD__?.exportDate ?? null,
     /** Build facts injected by compose.py (exportDate, builtAt, sha256, gitCommit, pihkaCommit); null when decomposed. */
@@ -42,8 +42,8 @@ export default {
     /** Article describing the M-PATCH approach. */
     paper: {
         text:
-            "Breitbarth, A., Birkholz, J. M., Six, J., & Vanderputten, S. (2026). Towards multidisciplinary annotation of fluid historical corpora using linked data. Journal of Open Humanities Data, 12.",
-        url: "https://biblio.ugent.be/publication/01KRNZ8WSCSKK1Y3BT7K5QWT2E",
+            "Breitbarth, A., Birkholz, J. M., Six, J., & Vanderputten, S. (2026). Towards multidisciplinary annotation of fluid historical corpora using linked data. Journal of Open Humanities Data, 12, 73.",
+        url: "https://doi.org/10.5334/johd.539",
     },
 };
 

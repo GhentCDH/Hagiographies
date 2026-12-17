@@ -13,6 +13,7 @@ import * as defaults from "../vendor/pihka/pihka/core/ui/defaults/index.js";
 import { normalizeEngineConfig } from "../vendor/pihka/pihka/bootstrap.js";
 import * as iiifViewer from "../vendor/pihka/pihka/extensions/iiif-viewer/iiif-viewer-component.js";
 import * as pointMap from "../vendor/pihka/pihka/extensions/point_map/point-map-component.js";
+import { mapViewportPlugin } from "./map-viewport.js";
 import * as geoFilterEngine from "../vendor/pihka/pihka/extensions/geo-filter/geo-filter-engine.js";
 import * as geoFilter from "../vendor/pihka/pihka/extensions/geo-filter/geo-filter-component.js";
 import * as embedded from "./datasource-embedded.js";
@@ -45,6 +46,7 @@ async function main() {
                 ),
         });
         for (const plugin of [iiifViewer, pointMap, geoFilter, shell]) installPlugin(registry, plugin);
+        installPlugin(registry, mapViewportPlugin(registry));
         registry.seal();
         installA11yPatches(element);
         const ui = await mountUI({ element, registry, ...session, config, footer, menu });

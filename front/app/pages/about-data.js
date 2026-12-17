@@ -10,10 +10,20 @@ const diagram = new URL("../assets/hagiographies_model.svg", import.meta.url).hr
 
 export const html = /* html */ `
 <h1>About the data</h1>
-<p class="lead">This browser shows one published version of the Hagiographies database:
-medieval Latin hagiographic texts, the manuscripts that transmit them, the codices
-that hold those manuscripts, and the printed editions based on them. It is the
-prototype corpus of the M-PATCH project at Ghent University.</p>
+<p class="lead"><strong>${dataset.shortTitle}</strong> is a relational database documenting
+the manuscript and printed transmission of 189 Latin hagiographies composed in Lotharingia
+during the Long Tenth Century (c. 880–1030).</p>
+<p>Each text has its own record, linked to its manuscript copies and printed editions.
+You can follow these links to see which codices contain a particular text, what other
+works appear alongside it and which manuscripts editors consulted.</p>
+<p>The database was developed as part of M-PATCH at Ghent University. This browser
+provides access to a specific, citable version of the database.</p>
+
+<h2>Feedback</h2>
+<p>Questions about the data or suggestions for corrections are welcome. Email the
+M-PATCH team at <a href="mailto:m-patch@ugent.be">m-patch@ugent.be</a>.
+For corrections, please include the record identifier, the change you propose
+and, if available, a reference or link to the source.</p>
 
 <h2>How this page works</h2>
 <p>For publication the database is exported to a single SQLite file. That file
@@ -22,8 +32,6 @@ every search, filter and count runs locally, on the embedded copy. Nothing is
 sent to a server, apart from requests for IIIF images (see below).</p>
 
 <h2>What is in it</h2>
-<p>The core of the model is a chain from text to manuscript to codex, with editions
-on the side.</p>
 <dl class="entity-list">
   <dt>Text</dt>
   <dd>A hagiographic work: title, dating with a confidence level, form, source type
@@ -64,10 +72,10 @@ on the side.</p>
 
 <figure class="model-diagram">
   <a href="${diagram}" target="_blank" rel="noopener">
-    <img src="${diagram}" loading="lazy" decoding="async"
-      alt="Entity diagram of the Hagiographies database: every table with its columns, and lines for the foreign keys between them.">
+    <img src="${diagram}" width="1808" height="2550" loading="lazy" decoding="async"
+      alt="A text can have manuscript copies in codices and printed editions in publications. The diagram also shows how authors, places and repertories relate to these records.">
   </a>
-  <figcaption>The full database model. Open the diagram on its own to zoom in.</figcaption>
+  <figcaption>Figure 1. Simplified diagram of the main concepts in Fluid Hagiographies and their relationships.</figcaption>
 </figure>
 
 <h2>Identifiers</h2>
@@ -94,16 +102,6 @@ loads the manifest and the images live, from the institution's own servers. They
 are not part of this dataset, and their rights and terms of use remain with the
 holding institution. If an institution changes or withdraws a manifest, the viewer
 shows what that server returns.</p>
-
-<h2>What this public view leaves out</h2>
-<p>A few links in the working database are not shown here:</p>
-<ul>
-  <li>links to the restricted M-PATCH working files (scans on the project's internal
-  file server, which are not public);</li>
-  <li>placeholder links that only mark that a link still has to be found.</li>
-</ul>
-<p>These links are removed from the in-memory copy when the page opens the database,
-before anything is displayed. The deposited SQLite file is the unmodified export.</p>
 
 <h2>Licences</h2>
 <ul>

@@ -12,9 +12,19 @@ const ext = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${
 
 export const html = /* html */ `
 <h1>Credits</h1>
+<p>All members of the ${dataset.shortTitle} and M-PATCH teams are affiliated with
+${ext("https://www.ugent.be/en", "Ghent University")}.</p>
+
+<h2>${dataset.shortTitle}</h2>
+<p>Steven Vanderputten of the Department of History conceived and created the database.
+Joren Six and Miel Peeters of the
+${ext("https://www.ghentcdh.ugent.be/", "Ghent Centre for Digital Humanities (GhentCDH)")}
+built the ${dataset.shortTitle} viewer with ${ext("https://github.com/GhentCDH/Pihka", "Pihka")},
+GhentCDH’s open-source platform for publishing research data. They continue to provide
+technical advice to the project team.</p>
 
 <h2>M-PATCH</h2>
-<p>This dataset is the prototype corpus of <b>M-PATCH</b>, the
+<p>${dataset.shortTitle} was developed as part of <b>M-PATCH</b>, the
 <i>Multidisciplinary Platform for Annotating Textual Corpora and Histories — A Reusable
 Modular Framework for Tracing Patterns and Change in the Living Material Record of
 Historical Texts Through Linked Data</i>.</p>
@@ -54,12 +64,6 @@ Foundation – Flanders (FWO), project I004326N, running from 1 May 2026 to 30 A
 </ul>
 <p>Related project: the FWO senior research project <i>Hagiographic Entanglements of
 the Long Tenth Century</i>.</p>
-
-<h2>Ghent Centre for Digital Humanities</h2>
-<p>This work was supported in part by the Ghent Centre for Digital Humanities
-(GhentCDH), core facility of Ghent University
-(${ext("https://www.ghentcdh.ugent.be", "www.ghentcdh.ugent.be")}).</p>
-<p>GhentCDH provided software development and digital consultancy for the project.</p>
 
 <h2>How to cite</h2>
 <p>The dataset:</p>
